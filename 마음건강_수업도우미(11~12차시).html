@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 마음 지킴이 · 11~12차시 수업 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F4FB;
+    --ink:#3D3560;
+    --ink-soft:#726B96;
+    --sun:#FFC24B;
+    --lav:#A99BE0;
+    --peach:#FFAE9C;
+    --mint:#7ECBB4;
+    --card:#FFFFFF;
+    --radius:22px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Gowun Dodum',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+  }
+  header{text-align:center;padding:26px 16px 10px;}
+  header h1{
+    font-family:'Jua',sans-serif;
+    font-size:clamp(26px,4vw,40px);
+    letter-spacing:1px;
+  }
+  header h1 .heart{display:inline-block;animation:beat 2.4s ease-in-out infinite;}
+  @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.15)}24%{transform:scale(1)}}
+  header p{color:var(--ink-soft);margin-top:6px;font-size:15px;}
+  nav{display:flex;justify-content:center;gap:10px;padding:16px;flex-wrap:wrap;}
+  nav button{
+    font-family:'Jua',sans-serif;
+    font-size:18px;
+    border:3px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    border-radius:999px;
+    padding:10px 22px;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--ink);
+    transition:transform .1s;
+  }
+  nav button:hover{transform:translateY(-2px);}
+  nav button:focus-visible{outline:3px solid var(--sun);outline-offset:2px;}
+  nav button.on{background:var(--lav);color:#fff;}
+  main{flex:1;display:flex;justify-content:center;padding:8px 16px 40px;}
+  section{display:none;width:100%;max-width:880px;}
+  section.on{display:block;animation:pop .25s ease;}
+  @keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+  .stage{
+    background:var(--card);
+    border:3px solid var(--ink);
+    border-radius:var(--radius);
+    box-shadow:0 6px 0 var(--ink);
+    padding:28px 24px;
+    text-align:center;
+  }
+  .hint{color:var(--ink-soft);font-size:15px;margin-bottom:18px;line-height:1.6;}
+  .big-btn{
+    font-family:'Jua',sans-serif;
+    font-size:20px;
+    background:var(--sun);
+    color:var(--ink);
+    border:3px solid var(--ink);
+    border-radius:16px;
+    padding:14px 30px;
+    cursor:pointer;
+    box-shadow:0 4px 0 var(--ink);
+    transition:transform .1s;
+  }
+  .big-btn:hover{transform:translateY(-2px);}
+  .big-btn:focus-visible{outline:3px solid var(--lav);outline-offset:2px;}
+  .big-btn.ghost{background:var(--card);font-size:16px;padding:10px 20px;}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
+  .progress{color:var(--ink-soft);font-size:14px;margin-bottom:8px;}
+
+  /* ── ① 마음 단계 ── */
+  .case-card{
+    border:3px dashed var(--ink);
+    border-radius:var(--radius);
+    background:#FFF9EC;
+    padding:20px 18px;
+    font-size:clamp(18px,2.8vw,23px);
+    line-height:1.6;
+    min-height:100px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;
+  }
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+  .stage-btn{
+    border:3px solid var(--ink);
+    border-radius:16px;
+    padding:14px 10px;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:14px;
+    line-height:1.5;
+    box-shadow:0 3px 0 var(--ink);
+    transition:transform .1s;
+    background:var(--card);
+  }
+  .stage-btn:hover{transform:translateY(-2px);}
+  .stage-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px;}
+  .stage-btn b{font-family:'Jua',sans-serif;display:block;font-size:17px;margin-bottom:4px;}
+  .stage-btn:nth-child(1){background:#E9F7F1;}
+  .stage-btn:nth-child(2){background:#FFF6DE;}
+  .stage-btn:nth-child(3){background:#FFEDE8;}
+  .stage-btn:nth-child(4){background:#EFEAFC;}
+  .stage-btn:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none;}
+  .stage-btn.correct{outline:4px solid var(--mint);opacity:1;}
+  .feedback{
+    min-height:80px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:16px;line-height:1.6;
+    display:none;margin-top:16px;text-align:left;
+  }
+  .feedback.ok{display:block;background:#E9F7F1;border:3px solid #2C9075;}
+  .feedback.no{display:block;background:#FFEDE8;border:3px solid #E06A55;}
+  .feedback b{font-family:'Jua',sans-serif;font-size:19px;display:block;margin-bottom:4px;}
+
+  /* ── ② 도움 요청 문장 만들기 ── */
+  .steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+  .step3{
+    border:3px solid var(--ink);border-radius:16px;
+    padding:12px;font-size:14px;line-height:1.5;
+  }
+  .step3 b{font-family:'Jua',sans-serif;display:block;font-size:16px;margin-bottom:4px;}
+  .step3:nth-child(1){background:#E9F7F1;}
+  .step3:nth-child(2){background:#FFF6DE;}
+  .step3:nth-child(3){background:#EFEAFC;}
+  .builder{display:flex;flex-direction:column;gap:12px;align-items:center;}
+  .builder-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;}
+  .builder-row label{font-family:'Jua',sans-serif;font-size:16px;}
+  select{
+    font-family:inherit;font-size:16px;
+    border:3px solid var(--ink);border-radius:12px;
+    padding:10px 12px;background:var(--card);color:var(--ink);
+  }
+  select:focus-visible{outline:3px solid var(--sun);outline-offset:2px;}
+  .made{
+    border:3px solid var(--ink);
+    background:#EFEAFC;
+    border-radius:16px;
+    padding:18px;
+    font-size:clamp(18px,2.8vw,23px);
+    line-height:1.7;
+    max-width:640px;
+    min-height:90px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .helpers{
+    margin-top:18px;text-align:left;
+    border:3px solid var(--ink);border-radius:16px;
+    background:#FFF9EC;padding:14px 18px;font-size:15px;line-height:1.8;
+  }
+  .helpers b{font-family:'Jua',sans-serif;}
+
+  /* ── ③ 힘이 되는 말 ── */
+  .two-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0;}
+  .say-btn{
+    border:3px solid var(--ink);
+    border-radius:16px;
+    background:var(--card);
+    padding:18px 14px;
+    font-family:inherit;
+    font-size:17px;line-height:1.6;
+    cursor:pointer;
+    box-shadow:0 4px 0 var(--ink);
+    transition:transform .1s;
+  }
+  .say-btn:hover{transform:translateY(-2px);}
+  .say-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px;}
+  .say-btn:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none;}
+  .say-btn.correct{outline:4px solid var(--mint);opacity:1;background:#E9F7F1;}
+  .result{font-family:'Jua',sans-serif;font-size:28px;margin:16px 0 4px;}
+  footer{text-align:center;color:var(--ink-soft);font-size:13px;padding:0 16px 20px;line-height:1.7;}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="heart">💛</span> 내 마음 지킴이</h1>
+  <p>너와 나의 마음건강을 지켜요 · 11~12차시</p>
+</header>
+
+<nav>
+  <button class="on" data-tab="stagequiz">① 마음 단계 알아보기</button>
+  <button data-tab="ask">② 도움 요청 연습</button>
+  <button data-tab="words">③ 힘이 되는 말 고르기</button>
+</nav>
+
+<main>
+  <!-- ① 마음 단계 알아보기 -->
+  <section id="stagequiz" class="on">
+    <div class="stage">
+      <p class="hint">이야기를 읽고 어떤 마음 단계에 가까운지 골라 보세요.<br>사람마다 느끼는 정도가 다를 수 있으니, 왜 그렇게 생각했는지도 이야기해 봐요.</p>
+      <p class="progress" id="caseProgress"></p>
+      <div class="case-card" id="caseText"></div>
+      <div class="stages">
+        <button class="stage-btn" data-stage="0"><b>① 편안한 마음</b>즐겁고 여유가 있어요</button>
+        <button class="stage-btn" data-stage="1"><b>② 흔한 속상함</b>누구나 겪고 시간이 지나면 나아져요</button>
+        <button class="stage-btn" data-stage="2"><b>③ 도움이 필요한 힘듦</b>힘든 마음이 오래 가요</button>
+        <button class="stage-btn" data-stage="3"><b>④ 치료가 필요한 마음의 병</b>병원의 도움을 받으면 나아져요</button>
+      </div>
+      <div class="feedback" id="caseFeedback"></div>
+      <div class="btn-row">
+        <button class="big-btn" id="caseNext" style="display:none">다음 이야기</button>
+        <button class="big-btn ghost" id="caseRestart" style="display:none">다시 하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 도움 요청 연습 -->
+  <section id="ask">
+    <div class="stage">
+      <p class="hint">마음이 힘들 때는 이 세 걸음을 기억해요.</p>
+      <div class="steps3">
+        <div class="step3"><b>한 걸음</b>내 마음 알아차리기<br>"내 마음이 지금 힘들구나."</div>
+        <div class="step3"><b>두 걸음</b>믿을 수 있는 어른에게 말하기<br>솔직하게 이야기해요.</div>
+        <div class="step3"><b>세 걸음</b>함께 방법 찾기<br>혼자 해결하지 않아도 돼요.</div>
+      </div>
+      <p class="hint">아래에서 골라 나만의 도움 요청 문장을 만들어 보고, 짝과 소리 내어 연습해요.</p>
+      <div class="builder">
+        <div class="builder-row">
+          <label>누구에게</label>
+          <select id="selWho">
+            <option>담임 선생님</option>
+            <option>부모님</option>
+            <option>보건 선생님</option>
+            <option>상담 선생님</option>
+            <option>믿을 수 있는 어른</option>
+          </select>
+          <label>어떤 마음</label>
+          <select id="selFeel">
+            <option>요즘 마음이 무거워요</option>
+            <option>걱정되는 일이 있어요</option>
+            <option>속상한 일이 자꾸 생각나요</option>
+            <option>친구 관계가 힘들어요</option>
+            <option>혼자 있기 힘든 마음이에요</option>
+          </select>
+        </div>
+        <div class="made" id="madeLine"></div>
+        <div class="btn-row" style="margin-top:4px">
+          <button class="big-btn" id="makeLine">문장 만들기</button>
+        </div>
+      </div>
+      <div class="helpers">
+        <b>도움을 받을 수 있는 곳</b><br>
+        · 담임 선생님, 보건 선생님, 상담(위클래스) 선생님, 부모님<br>
+        · 청소년상담전화 1388 (전화, 문자 모두 가능해요)<br>
+        · 도움을 요청하는 것은 부끄러운 일이 아니라 용기 있는 행동이에요.
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 힘이 되는 말 고르기 -->
+  <section id="words">
+    <div class="stage">
+      <p class="hint">힘들어하는 친구에게 어떤 말이 힘이 될까요?<br>두 가지 말 중 친구의 마음을 지켜 주는 말을 골라 보세요.</p>
+      <p class="progress" id="wordProgress"></p>
+      <div class="case-card" id="wordCase"></div>
+      <div class="two-choice">
+        <button class="say-btn" id="sayA"></button>
+        <button class="say-btn" id="sayB"></button>
+      </div>
+      <div class="feedback" id="wordFeedback"></div>
+      <div class="result" id="wordResult"></div>
+      <div class="btn-row">
+        <button class="big-btn" id="wordNext" style="display:none">다음 상황</button>
+        <button class="big-btn ghost" id="wordRestart" style="display:none">다시 하기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  마음이 힘들 때 도움을 요청하는 것은 용기 있는 행동이에요.<br>
+  청소년상담전화 1388은 언제든 이야기를 들어 줘요.
+</footer>
+
+<script>
+/* ── 탭 전환 ── */
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+    document.querySelectorAll('main section').forEach(s=>s.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById(btn.dataset.tab).classList.add('on');
+  });
+});
+
+/* ── ① 마음 단계 알아보기 ── */
+const CASES=[
+  {t:'주말에 가족과 놀이공원에 다녀와서 기분이 좋다.', a:0,
+   why:'즐겁고 여유로운 편안한 마음이에요. 이런 시간이 마음의 힘을 길러 줘요.'},
+  {t:'아침에 늦잠을 자서 지각할까 봐 조마조마했다.', a:1,
+   why:'누구나 겪는 흔한 속상함이에요. 시간이 지나면 자연스럽게 나아져요.'},
+  {t:'친구와 다투고 하루 종일 마음이 무거웠지만, 다음 날 화해하고 나니 괜찮아졌다.', a:1,
+   why:'속상했지만 스스로 잘 풀어낸 흔한 속상함이에요. 잘 해냈어요.'},
+  {t:'전학 온 지 두 달이 지났는데도 학교 가는 게 계속 무섭고 배가 자주 아프다.', a:2,
+   why:'힘든 마음이 오래 가고 몸까지 아프다면 어른의 도움이 필요한 때예요. 믿을 수 있는 어른에게 이야기해요.'},
+  {t:'몇 주째 밤에 잠이 잘 안 오고, 좋아하던 것도 하기 싫고 아무 힘이 나지 않는다.', a:3,
+   why:'이런 상태가 오래 가면 병원의 도움을 받는 것이 좋아요. 마음의 병은 치료하면 나아질 수 있고, 부끄러운 일이 아니에요.'},
+  {t:'내일 학예회 무대에 올라간다고 생각하니 떨리고 가슴이 두근거린다.', a:1,
+   why:'큰일을 앞두고 떨리는 것은 자연스러운 마음이에요. 천천히 숨을 쉬면 도움이 돼요.'},
+];
+let cIndex=0;
+const caseText=document.getElementById('caseText');
+const caseProgress=document.getElementById('caseProgress');
+const caseFeedback=document.getElementById('caseFeedback');
+const caseNext=document.getElementById('caseNext');
+const caseRestart=document.getElementById('caseRestart');
+const stageBtns=document.querySelectorAll('.stage-btn');
+
+function showCase(){
+  const c=CASES[cIndex];
+  caseProgress.textContent=(cIndex+1)+' / '+CASES.length+' 이야기';
+  caseText.textContent=c.t;
+  caseFeedback.className='feedback';
+  caseFeedback.textContent='';
+  caseNext.style.display='none';
+  caseRestart.style.display='none';
+  stageBtns.forEach(b=>{ b.disabled=false; b.classList.remove('correct'); });
+}
+stageBtns.forEach(b=>{
+  b.addEventListener('click',()=>{
+    const c=CASES[cIndex];
+    const pick=Number(b.dataset.stage);
+    const correct=(pick===c.a);
+    caseFeedback.className='feedback '+(correct?'ok':'no');
+    caseFeedback.innerHTML='<b>'+(correct?'그렇게 볼 수 있어요!':'이렇게 생각해 봐요')+'</b>'+c.why;
+    stageBtns.forEach(x=>{ x.disabled=true; if(Number(x.dataset.stage)===c.a) x.classList.add('correct'); });
+    if(cIndex<CASES.length-1){ caseNext.style.display='inline-block'; }
+    else{ caseRestart.style.display='inline-block'; }
+  });
+});
+caseNext.addEventListener('click',()=>{ cIndex++; showCase(); });
+caseRestart.addEventListener('click',()=>{ cIndex=0; showCase(); });
+showCase();
+
+/* ── ② 도움 요청 문장 만들기 ── */
+const madeLine=document.getElementById('madeLine');
+function buildLine(){
+  const who=document.getElementById('selWho').value;
+  const feel=document.getElementById('selFeel').value;
+  madeLine.textContent='"'+who+', 저 '+feel+'. 이야기 들어 주실 수 있어요? 도와주세요."';
+}
+document.getElementById('makeLine').addEventListener('click',buildLine);
+buildLine();
+
+/* ── ③ 힘이 되는 말 고르기 ── */
+const WORDS=[
+  {c:'친구가 요즘 힘들어 보이고 말수가 줄었어요.',
+   good:'"요즘 힘들어 보여. 무슨 일 있어? 네 이야기 듣고 싶어."',
+   bad:'"왜 그렇게 우울하게 다녀? 좀 웃어 봐."',
+   why:'기분을 바꾸라고 말하기보다 먼저 물어보고 들어 주는 것이 힘이 돼요.'},
+  {c:'친구가 고민을 털어놓았는데 어른의 도움이 필요해 보여요.',
+   good:'"말해 줘서 고마워. 같이 선생님께 말씀드려 볼까?"',
+   bad:'"이건 비밀이니까 우리 둘만 알고 있자."',
+   why:'힘든 일을 둘만의 비밀로 하면 도움을 받을 수 없어요. 믿을 수 있는 어른과 함께해요.'},
+  {c:'친구가 시험을 앞두고 너무 걱정된다고 해요.',
+   good:'"많이 걱정되는구나. 나도 그럴 때 있어."',
+   bad:'"그게 뭐가 걱정이야? 별것도 아니네."',
+   why:'걱정을 작게 만들면 친구는 마음을 닫아요. 그 마음을 그대로 알아주는 것이 먼저예요.'},
+  {c:'친구가 마음이 힘들어서 상담 선생님을 만나고 있대요.',
+   good:'"용기 냈구나. 응원할게."',
+   bad:'"상담을 받는다고? 애들한테 말해도 돼?"',
+   why:'상담받는 일을 소문내거나 놀리면 안 돼요. 도움을 받는 것은 용기 있는 행동이에요.'},
+  {c:'친구가 실수한 일이 자꾸 생각나서 괴롭다고 해요.',
+   good:'"실수는 누구나 해. 네 잘못만은 아니야."',
+   bad:'"그러게 왜 그랬어. 네가 조심했어야지."',
+   why:'탓하는 말은 마음을 더 무겁게 해요. 누구나 그럴 수 있다고 알아주면 힘이 돼요.'},
+];
+let wIndex=0, wScore=0, wOrder=[];
+const wordCase=document.getElementById('wordCase');
+const wordProgress=document.getElementById('wordProgress');
+const wordFeedback=document.getElementById('wordFeedback');
+const wordResult=document.getElementById('wordResult');
+const wordNext=document.getElementById('wordNext');
+const wordRestart=document.getElementById('wordRestart');
+const sayA=document.getElementById('sayA');
+const sayB=document.getElementById('sayB');
+
+function showWord(){
+  const w=WORDS[wIndex];
+  wordProgress.textContent=(wIndex+1)+' / '+WORDS.length+' 상황';
+  wordCase.textContent=w.c;
+  wOrder=Math.random()<0.5?['good','bad']:['bad','good'];
+  sayA.textContent=w[wOrder[0]];
+  sayB.textContent=w[wOrder[1]];
+  sayA.disabled=false; sayB.disabled=false;
+  sayA.classList.remove('correct'); sayB.classList.remove('correct');
+  wordFeedback.className='feedback';
+  wordFeedback.textContent='';
+  wordNext.style.display='none';
+  wordRestart.style.display='none';
+  wordResult.textContent='';
+}
+function chooseWord(which){
+  const w=WORDS[wIndex];
+  const pickedKey=wOrder[which];
+  const correct=(pickedKey==='good');
+  if(correct) wScore++;
+  wordFeedback.className='feedback '+(correct?'ok':'no');
+  wordFeedback.innerHTML='<b>'+(correct?'좋은 선택이에요!':'다시 생각해 봐요')+'</b>'+w.why;
+  sayA.disabled=true; sayB.disabled=true;
+  (wOrder[0]==='good'?sayA:sayB).classList.add('correct');
+  if(wIndex<WORDS.length-1){ wordNext.style.display='inline-block'; }
+  else{
+    wordResult.textContent=WORDS.length+'가지 상황 중 '+wScore+'번 힘이 되는 말을 골랐어요 💛';
+    wordRestart.style.display='inline-block';
+  }
+}
+sayA.addEventListener('click',()=>chooseWord(0));
+sayB.addEventListener('click',()=>chooseWord(1));
+wordNext.addEventListener('click',()=>{ wIndex++; showWord(); });
+wordRestart.addEventListener('click',()=>{ wIndex=0; wScore=0; showWord(); });
+showWord();
+</script>
+</body>
+</html>
